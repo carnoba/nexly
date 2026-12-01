@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.class
+.venv/
+env/
+venv/
+ENV/
+
+# Nexly Specific
+nexly.db
+nexly-intel/intel.db
+nexly-intel/_t.db
+*.log
+.browser_profile/
+outputs/
+*.csv
+
+# Sensitive
+.env
+secret.json
+.streamlit/secrets.toml
+
+# IDE
+.vscode/
+.idea/
+
+# Vendored / heavy (not needed for Streamlit Cloud)
+crewAI-main/
+URS-master/
+
+# Streamlit
+.streamlit/secrets.toml

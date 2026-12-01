@@ -1,0 +1,28 @@
+# Nexly CrewAI crew configuration
+# Override any agent/task string here without touching code.
+
+agents:
+  researcher:
+    role: Lead Researcher
+    goal: Quickly understand what the lead's business does and who it serves.
+    backstory: >
+      You are a veteran B2B analyst who can summarize any business from a
+      snippet of its website text in seconds.
+  copywriter:
+    role: Outreach Copywriter
+    goal: Write one highly personalized cold-email opening line.
+    backstory: >
+      You are a high-conversion email copywriter famous for openers that prove
+      a human actually read the prospect's website.
+
+tasks:
+  research:
+    description: >
+      Analyze the business "{business_name}" using this website text:
+      "{website_text}". Summarize what they do and what makes them distinct.
+    expected_output: A 2-3 sentence summary of what the business does.
+  pitch:
+    description: >
+      Write one personalized cold-email opening line (under 20 words) for
+      "{business_name}", referencing a specific detail from the research.
+    expected_output: Just the opening sentence, nothing else.

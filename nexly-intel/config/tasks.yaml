@@ -1,0 +1,48 @@
+# Nexly-Intel CrewAI task definitions.
+# Loaded by ../agents/intent_crew.py and used to build CrewAI Task objects.
+# ``output_pydantic`` is resolved to the real Pydantic class in Python code,
+# so keep these entries as plain strings.
+
+analyze_buying_intent_task:
+  description: >
+    Analyze the following Reddit post against the target ICP rules.
+
+    Post title: "{post_title}"
+    Post body: "{post_body}"
+    Subreddit: {subreddit}
+    Post URL: {post_url}
+
+    Target niches: {target_niches}
+    Negative keywords / excluded context: {negative_keywords}
+
+    Instructions:
+    - Assess the buying intent on a 0-100 scale.
+    - Flag whether the author is actively seeking a solution / paid tool.
+    - Capture the exact pain point in the author's own words.
+    - Note any budget or urgency hints ("looking for paid tool", "urgent",
+      "unknown").
+    - Assign an ICP fit of "High", "Medium", "Low", or "None".
+    - Provide a short reasoning for the score.
+  expected_output: >
+    A structured JSON object with the fields intent_score, icp_fit,
+    buying_signal_detected, primary_pain_point, budget_or_urgency_hints, and
+    reasoning. No extra prose.
+
+generate_outreach_pitch_task:
+  description: >
+    Write a personalized two-sentence cold outreach pitch for the author of
+    the Reddit post below, strictly tailored to their own words.
+
+    Post title: "{post_title}"
+    Post body: "{post_body}"
+
+    The analysis of this post (pain point, budget/urgency hints, ICP fit) is
+    provided in your context. Use it to personalize the pitch.
+
+    Instructions:
+    - Keep it exactly two sentences.
+    - Reference a concrete detail from the post to prove you read it.
+    - Do not invent capabilities the (unspecified) product lacks.
+    - Output strict JSON with the field custom_outreach_pitch.
+  expected_output: >
+    A structured JSON object with the single field custom_outreach_pitch.

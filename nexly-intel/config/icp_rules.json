@@ -1,0 +1,22 @@
+{
+  "target_niches": [
+    "SaaS",
+    "Web Development",
+    "Automation",
+    "Lead Gen"
+  ],
+  "negative_keywords": [
+    "student",
+    "homework",
+    "job seeker",
+    "hiring employee"
+  ],
+  "default_subreddits": [
+    "SaaS",
+    "Entrepreneur",
+    "smallbusiness",
+    "marketing",
+    "startups"
+  ],
+  "min_intent_threshold": 65
+}
