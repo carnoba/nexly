@@ -1,4 +1,4 @@
-# 📈 Nexly Elite : Autonomous AI B2B Outreach System
+#  Nexly Elite : Autonomous AI B2B Outreach System
 
 Nexly is a state-of-the-art, autonomous B2B lead generation and cold outreach suite. Designed for high-performance sales teams and digital agencies, it automates the entire funnel—from hunting leads across the web to sending highly personalized, multi-step email sequences.
 
@@ -11,19 +11,19 @@ Nexly is a state-of-the-art, autonomous B2B lead generation and cold outreach su
 
 ## 🌟 Key Features
 
-### 🎯 1. Target Acquisition (Elite Hunter)
+###  1. Target Acquisition (Elite Hunter)
 - **Recursive Web Crawling**: Deep-scans business websites to find hidden contact data.
 - **Persistent Browser Context**: Uses stealth headers to bypass anti-scraping measures.
 - **Smart Data Extraction**: Captures Emails, Phones, LinkedIn URLs, and Niche data with high precision.
 - **Live Monitoring**: Watch the engine work in real-time with the Direct View Mode toggle.
 
-### 📤 2. Global Outreach Pipeline
+###  2. Global Outreach Pipeline
 - **Smart Rotation Engine**: Rotate between multiple SMTP accounts to prevent spam flagging.
 - **Niche-Based Scripts**: Automatically match the perfect script variation based on the lead's industry.
 - **Spintax & Dynamic Logic**: Personalize emails with `{{Name}}`, `{{Company}}`, and random spintax `{Hi|Hello}`.
 - **Health Tracking**: Integrated bounce tracking and account health monitoring.
 
-### 📁 3. Centralized Control Panel
+###  3. Centralized Control Panel
 - **SQLite Persistence**: All leads and campaigns are saved locally.
 - **Automatic CSV Synchronization**: Sync your leads to your preferred Windows folder instantly.
 - **Campaign Folders**: Organize your outreach by city, niche, or date.
@@ -70,7 +70,7 @@ To send emails through Nexly using a Gmail account, you **must** use an **App Pa
 
 ---
 
-## 🚀 How to Run
+##  How to Run
 
 Launch the Nextly dashboard using Streamlit:
 
@@ -80,7 +80,7 @@ streamlit run nexly_agent/main.py
 
 ---
 
-## 📂 Project Structure
+##  Project Structure
 - `main.py`: Entry point for the Streamlit UI.
 - `nexly_hunter.py`: Recursive web crawler and lead extraction engine.
 - `nexly_ui.py`: Core dashboard logic and UI components.
@@ -89,12 +89,12 @@ streamlit run nexly_agent/main.py
 
 ---
 
-## 🛡️ Privacy & Security
+##  Privacy & Security
 Nexly is designed with security at its core. Your database (`nexly.db`), browser profiles, and local logs are automatically ignored by Git to ensure your sensitive business intelligence and credentials never leave your machine.
 
 ---
 
-## 🏷️ SEO Tags
+##  SEO Tags
 `#B2BOutreach` `#LeadGeneration` `#ColdEmailAutomation` `#SalesEnablement` `#AISalesAgent` `#PlaywrightScraper` `#DigitalMarketingTools` `#SaaSAutomation` `#PythonAutomation`
 
 ---
