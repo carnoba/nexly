@@ -9,7 +9,7 @@ Nexly is a state-of-the-art, autonomous B2B lead generation and cold outreach su
 
 ---
 
-## 🌟 Key Features
+##  Key Features
 
 ###  1. Target Acquisition (Elite Hunter)
 - **Recursive Web Crawling**: Deep-scans business websites to find hidden contact data.
@@ -30,7 +30,7 @@ Nexly is a state-of-the-art, autonomous B2B lead generation and cold outreach su
 
 ---
 
-## 🛠️ Installation & Setup
+##  Installation & Setup
 
 ### 1. Prerequisites
 - **Python 3.13+** installed.
@@ -57,7 +57,7 @@ python nexly_agent/db_setup.py
 
 ---
 
-## 🔑 Setting Up Email Accounts (App Passwords)
+##  Setting Up Email Accounts (App Passwords)
 
 To send emails through Nexly using a Gmail account, you **must** use an **App Password**.
 
@@ -99,4 +99,4 @@ Nexly is designed with security at its core. Your database (`nexly.db`), browser
 
 ---
 
-**Developed with ❤️ by the Nexly Team.**
+**Developed with  by the Nexly Team.**

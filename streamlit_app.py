@@ -10,14 +10,16 @@ except ImportError:
 import os
 import sys
 
-# Ensure project root is on path.
 ROOT = os.path.dirname(os.path.abspath(__file__))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+import streamlit as st
+
+st.set_page_config(page_title="Nexly Intel", layout="wide")
+
 # Load Streamlit secrets into environment (if present).
 try:
-    import streamlit as st
     for _key in ("GEMINI_API_KEY", "OPENAI_API_KEY", "LLM_PROVIDER", "LLM_MODEL"):
         try:
             if _key in st.secrets:
@@ -27,13 +29,11 @@ try:
 except Exception:
     pass
 
-# Writable DB location for cloud.
 if not os.getenv("NEXLY_DB_PATH"):
     os.environ["NEXLY_DB_PATH"] = "/tmp/nexly.db" if sys.platform.startswith("linux") else os.path.join(ROOT, "nexly.db")
 
-# Initialize schema before importing UI.
 import db_setup
 db_setup.setup_database(os.environ["NEXLY_DB_PATH"])
 
-# Launch the main UI module.
+# Render main UI (module-level).
 import nexly_ui  # noqa: F401
