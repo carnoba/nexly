@@ -171,23 +171,7 @@ def sync_leads_to_csv(cid, folder_path, campaign_name):
         except Exception:
             pass
 
-# --- PAGE CONFIG ---
-# Page config handled by streamlit_app.py entrypoint.
-pass #="")
-
-st.markdown("""
-<style>
-    .stApp { background-color: #0A0C10; color: #E0E0E0; }
-    .brand { font-size: 2.2rem; font-weight: 900; color: #1FDF64; border-bottom: 2px solid #1FDF64; padding-bottom: 10px; margin-bottom: 20px;}
-    .terminal-box { 
-        background: #000; border: 1px solid #1FDF64; border-radius: 8px; padding: 15px; 
-        font-family: 'Courier New', monospace; height: 350px; overflow-y: auto; color: #1FDF64; font-size: 0.8rem;
-    }
-    .panel { background: rgba(255,255,255,0.03); border-radius: 10px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 15px; }
-    .btn-green { background-color: #1FDF64 !important; color: black !important; font-weight: bold; border-radius: 6px; }
-    .sidebar .sidebar-content { background-color: #12151A; }
-</style>
-""", unsafe_allow_html=True)
+# Page config is handled by the streamlit_app.py entrypoint.
 
 # ==========================================
 # SUPER ARCHITECTURE: SIDEBAR CAMPAIGN SELECTOR
@@ -230,14 +214,6 @@ else:
 st.sidebar.divider()
 total_leads = query_read("SELECT COUNT(*) as total FROM leads WHERE campaign_id=?", (cid,)).iloc[0,0] if cid else 0
 st.sidebar.metric("Leads Acquired", total_leads)
-
-# --- AI PROVIDER (judge-friendly) ---
-st.sidebar.divider()
-st.sidebar.subheader("AI Provider")
-_key_in = st.sidebar.text_input("Gemini API Key", type="password", value=os.getenv("GEMINI_API_KEY", "") or "")
-if _key_in:
-    os.environ["GEMINI_API_KEY"] = _key_in
-    os.environ.setdefault("LLM_PROVIDER", "gemini")
 
 # --- DEMO MODE ---
 st.sidebar.divider()
