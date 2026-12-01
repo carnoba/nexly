@@ -25,12 +25,6 @@ import email as imap_email
 import random
 import re
 
-# Check and import NexlyHunter
-try:
-    from nexly_hunter import NexlyHunter
-except ImportError:
-    NexlyHunter = None
-
 import db_setup
 # --- DATABASE HELPERS ---
 DB_PATH = os.getenv("NEXLY_DB_PATH") or ("/tmp/nexly.db" if __import__("sys").platform.startswith("linux") else os.path.join(os.path.dirname(os.path.abspath(__file__)), "nexly.db"))
@@ -202,14 +196,14 @@ if not camp_df.empty:
     c_niche = str(active_camp_data['niche'] or "Business")
     c_city = str(active_camp_data.get('city', "New York"))
     
-    st.sidebar.success(" System Connected")
+    st.sidebar.success("System Connected")
     st.sidebar.caption(f"**Drive:** {c_folder}")
     
     if st.sidebar.button("Sync Data to Folder"):
         sync_leads_to_csv(cid, c_folder, c_name)
         st.sidebar.info("CSV Updated!")
 else:
-    st.sidebar.error(" Disconnected. Create a Campaign!")
+    st.sidebar.error("Disconnected. Create a Campaign!")
 
 st.sidebar.divider()
 total_leads = query_read("SELECT COUNT(*) as total FROM leads WHERE campaign_id=?", (cid,)).iloc[0,0] if cid else 0
@@ -270,11 +264,11 @@ if st.sidebar.button("Load Sample Creator Campaign / Demo Mode", use_container_w
 # MAIN DASHBOARD 
 # ==========================================
 t_camp, t_hunt, t_outreach, t_acc, t_set = st.tabs([
-    " CAMPAIGN & FOLDERS", 
-    " TARGET ACQUISITION (HUNT)", 
-    " GLOBAL OUTREACH", 
-    " ACCOUNTS", 
-    " SETTINGS"
+    "Campaign & Folders",
+    "Target Acquisition (Hunt)",
+    "Global Outreach",
+    "Accounts",
+    "Settings"
 ])
 
 # ----------------- T1: CAMPAIGNS -----------------
@@ -294,7 +288,7 @@ with t_camp:
             
         fc1, fc2 = st.columns([1, 4])
         with fc1:
-            if st.button(" Browse"):
+            if st.button("Browse"):
                 chosen = pick_folder()
                 if chosen:
                     st.session_state.picked_folder = chosen
@@ -302,7 +296,7 @@ with t_camp:
         with fc2:
             n_folder = st.text_input("Path", value=st.session_state.picked_folder, disabled=True)
 
-        if st.button(" SAVE CAMPAIGN", type="primary", use_container_width=True):
+        if st.button("Save Campaign", type="primary", use_container_width=True):
             if n_name.strip():
                 # Add columns to query
                 res = query_write("INSERT OR IGNORE INTO campaigns (name, folder_path, niche, city) VALUES (?,?,?,?)", 
@@ -351,12 +345,17 @@ with t_hunt:
             f_phone = st.checkbox("Require Phone", value=False)
             f_li = st.checkbox("Require LinkedIn", value=False)
             
-            d_view = st.toggle(" Watch Live Engine (Direct View Mode)", value=False)
-            
-            if st.button(" INITIATE HUNT", type="primary", use_container_width=True):
+            d_view = st.toggle("Watch Live Engine (Direct View Mode)", value=False)
+
+            if st.button("Initiate Hunt", type="primary", use_container_width=True):
                 st.session_state.is_hunting = True
                 log_activity("Hunter", "Start", f"Hunting {h_limit} {h_niche}s in {h_city}...")
                 
+                try:
+                    from nexly_hunter import NexlyHunter
+                except ImportError:
+                    NexlyHunter = None
+
                 if NexlyHunter:
                     hunter = NexlyHunter(headless=not d_view, config={
                         "emails": f_email, 
@@ -418,7 +417,7 @@ with t_outreach:
                 min_delay = st.number_input("Min Delay (sec)", 0, 60, 5)
                 max_delay = st.number_input("Max Delay (sec)", 1, 120, 15)
                 
-                if st.button(" INITIATE BLAST SEQUENCE", type="primary", use_container_width=True):
+                if st.button("Initiate Blast Sequence", type="primary", use_container_width=True):
                     sent_count = 0
                     pb = st.progress(0, "Preparing...")
                     status_text = st.empty()
@@ -491,7 +490,7 @@ with t_acc:
             a_name = st.text_input("Sender Name (Display)", placeholder="Hassan")
             a_email = st.text_input("Gmail Address")
             a_pass = st.text_input("App Password", type="password")
-            if st.form_submit_button(" LINK ACCOUNT", use_container_width=True):
+            if st.form_submit_button("Link Account", use_container_width=True):
                 if a_name and a_email and a_pass:
                     res = query_write("INSERT OR IGNORE INTO accounts (name, email, password, is_selected) VALUES (?,?,?,1)", (a_name, a_email, a_pass))
                     if res:
@@ -523,7 +522,7 @@ with t_acc:
 
 # ----------------- T5: SETTINGS (SMART SCRIPT MANAGER) -----------------
 with t_set:
-    st.header(" Smart Script & Niche Manager")
+    st.header("Smart Script & Niche Manager")
     
     with st.expander("Dynamic Tags Guide"):
         st.info("Use these in Scripts: `{{Name}}, {{Email}}, {{Company}}, {{City}}, {{Niche}}`")
@@ -571,7 +570,7 @@ with t_set:
                 s5_s = st.text_input("Step 5 Subj", p_data['Step5_Subj'] or "")
                 s5_b = st.text_area("Step 5 Body", p_data['Step5_Body'] or "", height=100)
 
-            if st.form_submit_button(" UPDATE PROFILE"):
+            if st.form_submit_button("Update Profile"):
                 query_write("""UPDATE niche_scripts SET 
                     ProfileTitle=?, TargetKeywords=?, 
                     Step1_Subj1=?, Step1_Body1=?, Step1_Subj2=?, Step1_Body2=?, Step1_Subj3=?, Step1_Body3=?, Step1_Subj4=?, Step1_Body4=?, Step1_Subj5=?, Step1_Body5=?,
