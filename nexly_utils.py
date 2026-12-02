@@ -3,20 +3,26 @@ import datetime
 import os
 import asyncio
 import sys
+import tempfile
 
 # Windows Asyncio Fix
 if sys.platform == 'win32':
     asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 
-def _resolve_db_path():
-    env = os.getenv("NEXLY_DB_PATH")
-    if env:
-        return env
+def resolve_db_path():
+    """Use the configured path, then the project directory, then the temp directory."""
+    configured = os.getenv("NEXLY_DB_PATH")
+    if configured:
+        return configured
     if sys.platform.startswith("linux"):
         return "/tmp/nexly.db"
-    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "nexly.db")
+    local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nexly.db")
+    if os.access(os.path.dirname(local), os.W_OK):
+        return local
+    return os.path.join(tempfile.gettempdir(), "nexly.db")
 
-DB_PATH = _resolve_db_path()
+
+DB_PATH = resolve_db_path()
 
 def log_activity(module, action, details, status="Info"):
     """Professional logging for Nexly Dashboard."""

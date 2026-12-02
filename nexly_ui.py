@@ -7,7 +7,7 @@ import os
 import sys
 import time
 from datetime import datetime
-from nexly_utils import get_db_connection, log_activity
+from nexly_utils import get_db_connection, log_activity, resolve_db_path
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
@@ -17,17 +17,15 @@ import random
 import re
 
 import db_setup
+
 # --- DATABASE HELPERS ---
-DB_PATH = os.getenv("NEXLY_DB_PATH") or ("/tmp/nexly.db" if __import__("sys").platform.startswith("linux") else os.path.join(os.path.dirname(os.path.abspath(__file__)), "nexly.db"))
+DB_PATH = resolve_db_path()
 db_setup.setup_database(DB_PATH)
 
 if sys.platform == 'win32':
     asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 
 nest_asyncio.apply()
-
-# --- DATABASE HELPERS ---
-DB_PATH = os.getenv("NEXLY_DB_PATH") or ("/tmp/nexly.db" if __import__("sys").platform.startswith("linux") else os.path.join(os.path.dirname(os.path.abspath(__file__)), "nexly.db"))
 
 def query_read(query, params=()):
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
@@ -132,10 +130,6 @@ def get_script_for_step(profile_type, step):
             return (res.iloc[0,0], res.iloc[0,1]) if not res.empty and res.iloc[0,0] else ("", "")
     except: return ("", "")
 
-def pick_folder():
-    """Folder selection is not available in cloud deployments."""
-    return None
-
 def sync_leads_to_csv(cid, folder_path, campaign_name):
     """Automatically backs up database leads to the selected folder."""
     if not folder_path or not os.path.exists(folder_path):
@@ -149,7 +143,21 @@ def sync_leads_to_csv(cid, folder_path, campaign_name):
         except Exception:
             pass
 
-# Page config is handled by the streamlit_app.py entrypoint.
+# Page config is handled by streamlit_app.py.
+
+st.markdown("""
+<style>
+    .stApp { background-color: #0A0C10; color: #E0E0E0; }
+    .brand { font-size: 2.2rem; font-weight: 900; color: #1FDF64; border-bottom: 2px solid #1FDF64; padding-bottom: 10px; margin-bottom: 20px;}
+    .terminal-box { 
+        background: #000; border: 1px solid #1FDF64; border-radius: 8px; padding: 15px; 
+        font-family: 'Courier New', monospace; height: 350px; overflow-y: auto; color: #1FDF64; font-size: 0.8rem;
+    }
+    .panel { background: rgba(255,255,255,0.03); border-radius: 10px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 15px; }
+    .btn-green { background-color: #1FDF64 !important; color: black !important; font-weight: bold; border-radius: 6px; }
+    .sidebar .sidebar-content { background-color: #12151A; }
+</style>
+""", unsafe_allow_html=True)
 
 # ==========================================
 # SUPER ARCHITECTURE: SIDEBAR CAMPAIGN SELECTOR
@@ -166,23 +174,29 @@ c_name = ""
 
 if not camp_df.empty:
     camp_names = camp_df['name'].tolist()
-    
+    camp_ids = dict(zip(camp_df['name'], camp_df['id']))
+
     if 'active_camp' not in st.session_state or st.session_state.active_camp not in camp_names:
         st.session_state.active_camp = camp_names[0]
-        
-    selected_campaign = st.sidebar.selectbox(" Connected Campaign", camp_names, index=camp_names.index(st.session_state.active_camp))
+
+    selected_campaign = st.sidebar.selectbox(
+        "Connected Campaign",
+        camp_names,
+        index=camp_names.index(st.session_state.active_camp),
+    )
     st.session_state.active_camp = selected_campaign
-    
+
     active_camp_data = camp_df[camp_df['name'] == selected_campaign].iloc[0]
     cid = int(active_camp_data['id'])
+    st.session_state.active_campaign_id = cid
     c_name = active_camp_data['name']
     c_folder = str(active_camp_data['folder_path'] or "")
     c_niche = str(active_camp_data['niche'] or "Business")
     c_city = str(active_camp_data.get('city', "New York"))
-    
+
     st.sidebar.success("System Connected")
     st.sidebar.caption(f"**Drive:** {c_folder}")
-    
+
     if st.sidebar.button("Sync Data to Folder"):
         sync_leads_to_csv(cid, c_folder, c_name)
         st.sidebar.info("CSV Updated!")
@@ -192,57 +206,6 @@ else:
 st.sidebar.divider()
 total_leads = query_read("SELECT COUNT(*) as total FROM leads WHERE campaign_id=?", (cid,)).iloc[0,0] if cid else 0
 st.sidebar.metric("Leads Acquired", total_leads)
-
-# --- DEMO MODE ---
-st.sidebar.divider()
-if st.sidebar.button("Load Sample Creator Campaign / Demo Mode", use_container_width=True):
-    try:
-        from nexly_crew import run_lead_crew
-    except Exception:
-        run_lead_crew = None
-
-    query_write(
-        "INSERT OR IGNORE INTO campaigns (name, folder_path, niche, city) VALUES (?,?,?,?)",
-        ("Creator Demo - Winter Challenge", "/tmp", "Content Creators & Brands", "Global"),
-    )
-    _row = query_read("SELECT id FROM campaigns WHERE name=?", ("Creator Demo - Winter Challenge",))
-    _demo_cid = int(_row.iloc[0, 0])
-
-    _samples = [
-        ("Luna Creative Studio", "hello@lunacreative.co", "+1 415 555 0142", "https://lunacreative.co",
-         "Brand content studio producing short-form video for DTC brands.", 92, "High-fit creator economy agency"),
-        ("FounderFlow Podcast", "team@founderflow.io", "+1 212 555 0199", "https://founderflow.io",
-         "Weekly podcast for solo founders sharing growth playbooks.", 88, "Solo-founder audience, high intent"),
-        ("Pixel & Pen", "contact@pixelandpen.com", "+1 310 555 0177", "https://pixelandpen.com",
-         "Freelance copywriter + designer duo serving creator brands.", 76, "Freelance creator, mid fit"),
-        ("Nova Merch Co", "hi@novamerch.com", "+1 512 555 0133", "https://novamerch.com",
-         "Print-on-demand merch for YouTubers and streamers.", 84, "Creator-commerce, strong fit"),
-        ("SoloStack", "founder@solostack.app", "+1 650 555 0110", "https://solostack.app",
-         "Productivity SaaS for indie hackers and solo founders.", 95, "Ideal ICP: solo founder SaaS"),
-    ]
-
-    _crew_leads = [{"business_name": s[0], "website_text": s[4]} for s in _samples]
-    _pitched = {}
-    if run_lead_crew is not None:
-        try:
-            _res = run_lead_crew(_crew_leads)
-            for r in _res:
-                _pitched[r.get("business_name")] = r.get("pitch", "")
-        except Exception:
-            pass
-
-    for s in _samples:
-        _exists = query_read("SELECT id FROM leads WHERE business_name=? AND campaign_id=?", (s[0], _demo_cid))
-        if _exists.empty:
-            query_write(
-                "INSERT INTO leads (campaign_id, business_name, email, phone, website, niche, city, status, lead_score, generated_pitch, icp_fit) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                (_demo_cid, s[0], s[1], s[2], s[3], "Content Creators & Brands", "Global", "Found", s[5],
-                 _pitched.get(s[0], f"Hi {s[0]}, loved what you're building for creators."), s[6]),
-            )
-
-    st.session_state.active_camp = "Creator Demo - Winter Challenge"
-    st.sidebar.success("Demo campaign loaded!")
-    st.rerun()
 
 # ==========================================
 # MAIN DASHBOARD 
@@ -266,29 +229,25 @@ with t_camp:
         n_niche = st.text_input("Industry / Niche", placeholder="e.g. Dentists")
         n_city = st.text_input("Target City", placeholder="e.g. New York")
         
-        st.write("**Folder Save Location**")
+        st.write("**Export Folder**")
         if 'picked_folder' not in st.session_state:
-            st.session_state.picked_folder = "C:\\"
-            
-        fc1, fc2 = st.columns([1, 4])
-        with fc1:
-            if st.button("Browse"):
-                chosen = pick_folder()
-                if chosen:
-                    st.session_state.picked_folder = chosen
-                st.rerun()
-        with fc2:
-            n_folder = st.text_input("Path", value=st.session_state.picked_folder, disabled=True)
+            st.session_state.picked_folder = "./exports"
+
+        n_folder = st.text_input("Export Path", value=st.session_state.picked_folder)
 
         if st.button("Save Campaign", type="primary", use_container_width=True):
             if n_name.strip():
-                # Add columns to query
-                res = query_write("INSERT OR IGNORE INTO campaigns (name, folder_path, niche, city) VALUES (?,?,?,?)", 
-                                 (n_name, st.session_state.picked_folder, n_niche, n_city))
+                res = query_write(
+                    "INSERT OR IGNORE INTO campaigns (name, folder_path, niche, city) VALUES (?,?,?,?)",
+                    (n_name, n_folder, n_niche, n_city),
+                )
                 if res:
-                    st.session_state.active_camp = n_name # auto-connect
-                    st.success("Campaign Built Successfully!")
-                    time.sleep(1)
+                    saved = query_read("SELECT id FROM campaigns WHERE name=?", (n_name,))
+                    st.session_state.picked_folder = n_folder
+                    st.session_state.active_camp = n_name
+                    if not saved.empty:
+                        st.session_state.active_campaign_id = int(saved.iloc[0, 0])
+                    st.success("Campaign saved and selected.")
                     st.rerun()
             else:
                 st.error("Campaign name cannot be empty.")
@@ -296,18 +255,10 @@ with t_camp:
         
     with c2:
         if cid:
-            st.subheader(f" Live Data: {c_name}")
-            df_leads = query_read("SELECT business_name, email, phone, status, lead_score, generated_pitch FROM leads WHERE campaign_id=? ORDER BY id DESC", (cid,))
+            st.subheader(f"Live Data: {c_name}")
+            df_leads = query_read("SELECT business_name, email, phone, status, linkedin_url FROM leads WHERE campaign_id=? ORDER BY id DESC", (cid,))
             if not df_leads.empty:
                 st.dataframe(df_leads, use_container_width=True, height=350)
-                try:
-                    _avg = df_leads["lead_score"].mean()
-                    st.metric("Avg Intent Score", f"{_avg:.0f}/100")
-                except Exception:
-                    pass
-                # Export
-                st.download_button("Download Leads (CSV)", df_leads.to_csv(index=False).encode("utf-8"),
-                                   file_name="nexly_leads.csv", mime="text/csv")
             else:
                 st.info("Folder is currently empty. Go to Target Acquisition to find leads.")
 
@@ -330,14 +281,14 @@ with t_hunt:
             f_li = st.checkbox("Require LinkedIn", value=False)
             
             d_view = st.toggle("Watch Live Engine (Direct View Mode)", value=False)
-
+            
             if st.button("Initiate Hunt", type="primary", use_container_width=True):
                 st.session_state.is_hunting = True
                 log_activity("Hunter", "Start", f"Hunting {h_limit} {h_niche}s in {h_city}...")
-                
+
                 try:
                     from nexly_hunter import NexlyHunter
-                except ImportError:
+                except Exception:
                     NexlyHunter = None
 
                 if NexlyHunter:
@@ -490,7 +441,7 @@ with t_acc:
         if not alists.empty:
             for _, r in alists.iterrows():
                 col_info, col_sel, col_del = st.columns([3, 1, 1])
-                health = " Healthy" if r['bounces'] < 5 else f" At Risk ({r['bounces']} Bounces)"
+                health = "Healthy" if r['bounces'] < 5 else f"At Risk ({r['bounces']} Bounces)"
                 col_info.write(f"**{r['name']}** ({r['email']})\n{health}")
                 
                 is_selected = col_sel.checkbox("Use", value=bool(r['is_selected']), key=f"sel_{r['id']}")

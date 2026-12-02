@@ -27,8 +27,6 @@ def setup_database(db_path):
         niche TEXT,
         city TEXT,
         lead_score INTEGER DEFAULT 0,
-        generated_pitch TEXT,
-        icp_fit TEXT,
         status TEXT DEFAULT 'Found',
         step INTEGER DEFAULT 0,
         sender_email TEXT,
@@ -105,10 +103,6 @@ def setup_database(db_path):
         c.execute("ALTER TABLE leads ADD COLUMN city TEXT")
     if 'linkedin_url' not in columns:
         c.execute("ALTER TABLE leads ADD COLUMN linkedin_url TEXT")
-    if 'generated_pitch' not in columns:
-        c.execute("ALTER TABLE leads ADD COLUMN generated_pitch TEXT")
-    if 'icp_fit' not in columns:
-        c.execute("ALTER TABLE leads ADD COLUMN icp_fit TEXT")
 
     # Migration: Add account health columns
     acc_columns = [col[1] for col in c.execute("PRAGMA table_info(accounts)").fetchall()]
