@@ -6,15 +6,6 @@ import sqlite3
 import os
 import sys
 import time
-TK_AVAILABLE = False
-try:
-    import tkinter as tk
-    from tkinter import filedialog
-    TK_AVAILABLE = True
-except ImportError:
-    tk = None
-    filedialog = None
-    TK_AVAILABLE = False
 from datetime import datetime
 from nexly_utils import get_db_connection, log_activity
 import smtplib
@@ -142,15 +133,8 @@ def get_script_for_step(profile_type, step):
     except: return ("", "")
 
 def pick_folder():
-    """Opens a native Window pop-up to select a folder (desktop only)."""
-    if not TK_AVAILABLE:
-        return None
-    root = tk.Tk()
-    root.withdraw()
-    root.attributes('-topmost', True)
-    folder = filedialog.askdirectory(parent=root)
-    root.destroy()
-    return folder
+    """Folder selection is not available in cloud deployments."""
+    return None
 
 def sync_leads_to_csv(cid, folder_path, campaign_name):
     """Automatically backs up database leads to the selected folder."""
