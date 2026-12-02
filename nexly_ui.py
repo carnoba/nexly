@@ -267,6 +267,7 @@ with t_hunt:
     if not cid:
         st.warning("Please connect to a Campaign in the Sidebar first.")
     else:
+        watch_slot = st.empty()
         h1, h2 = st.columns([1, 2])
         with h1:
             st.markdown("<div class='panel'>", unsafe_allow_html=True)
@@ -281,6 +282,8 @@ with t_hunt:
             f_li = st.checkbox("Require LinkedIn", value=False)
             
             d_view = st.toggle("Watch Live Engine (Direct View Mode)", value=False)
+            if d_view:
+                watch_slot.caption("Live engine preview appears above while the hunt runs.")
             
             if st.button("Initiate Hunt", type="primary", use_container_width=True):
                 st.session_state.is_hunting = True
@@ -288,7 +291,8 @@ with t_hunt:
 
                 try:
                     from nexly_hunter import NexlyHunter
-                except Exception:
+                except Exception as exc:
+                    log_activity("Hunter", "Import Error", str(exc), "Error")
                     NexlyHunter = None
 
                 if NexlyHunter:
@@ -297,22 +301,40 @@ with t_hunt:
                         "phones": f_phone, 
                         "linkedin": f_li
                     })
+
+                    def on_frame(frame):
+                        if d_view:
+                            watch_slot.image(frame, caption="Live engine preview", use_container_width=True)
+
                     async def do_hunt():
+                        found = 0
                         try:
                             await hunter.start()
                             pb = st.progress(0, "Warming up...")
+
                             def on_update(prog):
                                 pb.progress(min(prog, 1.0), text=f"Acquired: {int(prog*h_limit)} / {h_limit}")
-                                # Sync DB to CSV immediately after every new lead
                                 sync_leads_to_csv(cid, c_folder, c_name)
-                                
-                            await hunter.hunt(h_niche, h_city, h_limit, cid, on_update)
-                        except Exception as e:
-                            log_activity("Hunter", "Fatal Error", str(e))
+
+                            found = await hunter.hunt(
+                                h_niche,
+                                h_city,
+                                h_limit,
+                                cid,
+                                on_update,
+                                screenshot_callback=on_frame if d_view else None,
+                            )
+                        except Exception as exc:
+                            log_activity("Hunter", "Fatal Error", str(exc), "Error")
                         finally:
                             await hunter.stop()
-                    asyncio.run(do_hunt())
-                    st.success("Radar Search Completed. Leads Saved to DB & Folder!")
+                        return found
+
+                    found = asyncio.run(do_hunt())
+                    if found:
+                        st.success(f"Radar Search Completed. {found} leads saved to DB and folder.")
+                    else:
+                        st.warning("Hunt completed with 0 leads. Review the Hunter logs for details.")
                     time.sleep(1.5)
                     st.rerun()
                 else:
