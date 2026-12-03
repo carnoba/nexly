@@ -4,6 +4,8 @@ import os
 import asyncio
 import sys
 import tempfile
+import re
+from urllib.parse import urlparse
 
 # Windows Asyncio Fix
 if sys.platform == 'win32':
@@ -43,31 +45,96 @@ def log_activity(module, action, details, status="Info"):
 def get_db_connection():
     return sqlite3.connect(DB_PATH, check_same_thread=False)
 
+_TAG_STOPWORDS = {
+    "com", "net", "org", "co", "io", "us", "uk", "ca", "au", "www", "http", "https",
+    "mail", "email", "info", "contact", "gmail", "yahoo", "outlook", "hotmail",
+    "icloud", "aol", "proton", "live", "msn",
+}
+
+
+def generate_lead_tags(lead_data, campaign_niche=""):
+    parts = []
+    for key in ("business_name", "niche", "industry", "city", "tags", "website"):
+        val = lead_data.get(key)
+        if val and str(val).strip().lower() not in ("", "n/a", "none"):
+            parts.append(str(val))
+    if campaign_niche:
+        parts.append(str(campaign_niche))
+
+    email = str(lead_data.get("email") or "").strip().lower()
+    if "@" in email:
+        domain = email.split("@", 1)[1]
+        parts.append(domain.replace(".", " ").replace("-", " "))
+
+    website = str(lead_data.get("website") or "").strip()
+    if website and website.lower() not in ("", "n/a", "none"):
+        try:
+            netloc = urlparse(website if "://" in website else "https://" + website).netloc.lower()
+            netloc = netloc.replace("www.", "")
+            parts.append(netloc.replace(".", " ").replace("-", " "))
+        except Exception:
+            pass
+
+    tokens = []
+    for part in parts:
+        for token in re.split(r"[^a-z0-9]+", str(part).lower()):
+            if len(token) < 2 or token.isdigit() or token in _TAG_STOPWORDS:
+                continue
+            if token not in tokens:
+                tokens.append(token)
+
+    if not tokens:
+        fallback_source = str(campaign_niche or lead_data.get("niche") or "lead")
+        tokens = [
+            token for token in re.split(r"[^a-z0-9]+", fallback_source.lower())
+            if len(token) >= 2 and token not in _TAG_STOPWORDS and not token.isdigit()
+        ] or ["lead"]
+
+    return ", ".join(tokens[:20])
+
+
 def save_lead(lead_data):
     """Saves lead with advanced deduplication."""
     try:
+        data = dict(lead_data)
+        if not str(data.get("tags") or "").strip():
+            data["tags"] = generate_lead_tags(data, data.get("niche") or "")
+
         conn = get_db_connection()
         cursor = conn.cursor()
-        
+
         # Check if already exists in this campaign (By name)
-        cursor.execute("SELECT id FROM leads WHERE business_name = ? AND campaign_id = ?", 
-                       (lead_data.get('business_name'), lead_data.get('campaign_id')))
+        cursor.execute(
+            "SELECT id FROM leads WHERE business_name = ? AND campaign_id = ?",
+            (data.get("business_name"), data.get("campaign_id")),
+        )
         if cursor.fetchone():
             conn.close()
             return False
-            
+
         # Check if email is unique globally (only if it's a real email)
-        email = lead_data.get('email')
+        email = data.get("email")
         if email and email != "N/A":
             cursor.execute("SELECT id FROM leads WHERE email = ?", (email,))
             if cursor.fetchone():
                 conn.close()
                 return False
 
-        columns = ', '.join(lead_data.keys())
-        placeholders = ', '.join(['?' for _ in lead_data])
-        query = f"INSERT INTO leads ({columns}) VALUES ({placeholders})"
-        cursor.execute(query, list(lead_data.values()))
+        try:
+            columns = ", ".join(data.keys())
+            placeholders = ", ".join(["?" for _ in data])
+            query = f"INSERT INTO leads ({columns}) VALUES ({placeholders})"
+            cursor.execute(query, list(data.values()))
+        except sqlite3.OperationalError as exc:
+            if "no column named tags" in str(exc).lower() and "tags" in data:
+                data.pop("tags", None)
+                columns = ", ".join(data.keys())
+                placeholders = ", ".join(["?" for _ in data])
+                query = f"INSERT INTO leads ({columns}) VALUES ({placeholders})"
+                cursor.execute(query, list(data.values()))
+            else:
+                raise
+
         conn.commit()
         conn.close()
         return True
