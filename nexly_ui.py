@@ -200,6 +200,18 @@ if not camp_df.empty:
     if st.sidebar.button("Sync Data to Folder"):
         sync_leads_to_csv(cid, c_folder, c_name)
         st.sidebar.info("CSV Updated!")
+
+    leads_csv_df = query_read("SELECT * FROM leads WHERE campaign_id=?", (cid,))
+    leads_csv_data = leads_csv_df.to_csv(index=False).encode("utf-8") if not leads_csv_df.empty else b""
+    safe_csv_name = "".join([c for c in c_name if c.isalnum() or c == " "]).strip().replace(" ", "_") or "campaign"
+    st.sidebar.download_button(
+        "Download Leads CSV",
+        data=leads_csv_data,
+        file_name=f"{safe_csv_name}_leads.csv",
+        mime="text/csv",
+        disabled=leads_csv_df.empty,
+        use_container_width=True,
+    )
 else:
     st.sidebar.error("Disconnected. Create a Campaign!")
 
@@ -261,6 +273,18 @@ with t_camp:
                 st.dataframe(df_leads, use_container_width=True, height=350)
             else:
                 st.info("Folder is currently empty. Go to Target Acquisition to find leads.")
+
+            export_df = query_read("SELECT * FROM leads WHERE campaign_id=?", (cid,))
+            export_data = export_df.to_csv(index=False).encode("utf-8") if not export_df.empty else b""
+            safe_csv_name = "".join([c for c in c_name if c.isalnum() or c == " "]).strip().replace(" ", "_") or "campaign"
+            st.download_button(
+                "Download Leads CSV",
+                data=export_data,
+                file_name=f"{safe_csv_name}_leads.csv",
+                mime="text/csv",
+                disabled=export_df.empty,
+                use_container_width=True,
+            )
 
 # ----------------- T2: HUNTING -----------------
 with t_hunt:
