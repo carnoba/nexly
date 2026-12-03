@@ -18,6 +18,8 @@ import sys
 
 import streamlit as st
 
+IS_CLOUD = os.path.exists("/mount/src") or bool(os.getenv("STREAMLIT_SHARING_MODE")) or os.name != "nt"
+
 # First Streamlit call.
 st.set_page_config(page_title="Nexly Elite v3.0", layout="wide")
 

@@ -18,6 +18,8 @@ import re
 
 import db_setup
 
+IS_CLOUD = os.path.exists("/mount/src") or bool(os.getenv("STREAMLIT_SHARING_MODE")) or os.name != "nt"
+
 # --- DATABASE HELPERS ---
 DB_PATH = resolve_db_path()
 db_setup.setup_database(DB_PATH)
@@ -195,11 +197,11 @@ if not camp_df.empty:
     c_city = str(active_camp_data.get('city', "New York"))
 
     st.sidebar.success("System Connected")
-    st.sidebar.caption(f"**Drive:** {c_folder}")
-
-    if st.sidebar.button("Sync Data to Folder"):
-        sync_leads_to_csv(cid, c_folder, c_name)
-        st.sidebar.info("CSV Updated!")
+    if not IS_CLOUD:
+        st.sidebar.caption(f"**Drive:** {c_folder}")
+        if st.sidebar.button("Sync Data to Folder"):
+            sync_leads_to_csv(cid, c_folder, c_name)
+            st.sidebar.info("CSV Updated!")
 
     leads_csv_df = query_read("SELECT * FROM leads WHERE campaign_id=?", (cid,))
     leads_csv_data = leads_csv_df.to_csv(index=False).encode("utf-8") if not leads_csv_df.empty else b""
@@ -241,11 +243,14 @@ with t_camp:
         n_niche = st.text_input("Industry / Niche", placeholder="e.g. Dentists")
         n_city = st.text_input("Target City", placeholder="e.g. New York")
         
-        st.write("**Export Folder**")
-        if 'picked_folder' not in st.session_state:
-            st.session_state.picked_folder = "./exports"
-
-        n_folder = st.text_input("Export Path", value=st.session_state.picked_folder)
+        if IS_CLOUD:
+            n_folder = "/tmp/exports"
+            st.session_state.picked_folder = "/tmp/exports"
+        else:
+            st.write("**Export Folder**")
+            if 'picked_folder' not in st.session_state:
+                st.session_state.picked_folder = "./exports"
+            n_folder = st.text_input("Export Path", value=st.session_state.picked_folder)
 
         if st.button("Save Campaign", type="primary", use_container_width=True):
             if n_name.strip():
