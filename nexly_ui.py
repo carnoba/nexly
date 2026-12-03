@@ -131,7 +131,7 @@ def get_script_for_step(profile_type, step):
                     return pairs
                 for _, row in df.iterrows():
                     for i in range(5):
-                        s, b = row[i * 2], row[i * 2 + 1]
+                        s, b = row.iloc[i * 2], row.iloc[i * 2 + 1]
                         if str(s or "").strip() and str(b or "").strip():
                             pairs.append((str(s), str(b)))
                 return pairs
@@ -155,8 +155,8 @@ def get_script_for_step(profile_type, step):
                     return str(res.iloc[0, 0]), str(res.iloc[0, 1])
             res = query_read(f"SELECT {col_subj}, {col_body} FROM niche_scripts ORDER BY CASE WHEN ProfileType='General' THEN 0 ELSE 1 END, id")
             for _, row in res.iterrows():
-                if str(row[0] or "").strip() and str(row[1] or "").strip():
-                    return str(row[0]), str(row[1])
+                if str(row.iloc[0] or "").strip() and str(row.iloc[1] or "").strip():
+                    return str(row.iloc[0]), str(row.iloc[1])
             return ("", "")
     except Exception:
         return ("", "")
@@ -570,7 +570,7 @@ with t_outreach:
                 if not script_rows.empty:
                     for _, srow in script_rows.iterrows():
                         for i in range(5):
-                            if str(srow[i * 2] or "").strip() and str(srow[i * 2 + 1] or "").strip():
+                            if str(srow.iloc[i * 2] or "").strip() and str(srow.iloc[i * 2 + 1] or "").strip():
                                 active_step1 += 1
                 if active_step1 > 0:
                     st.success(f"Active Step 1 variations: {active_step1}")
