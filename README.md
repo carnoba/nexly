@@ -1,6 +1,6 @@
 #  Nexly Elite : Autonomous AI B2B Outreach System
 
-Nexly is a state-of-the-art, autonomous B2B lead generation and cold outreach suite. Designed for high-performance sales teams and digital agencies, it automates the entire funnel - from hunting leads across the web to sending highly personalized, multi-step email sequences.
+Nexly is autonomous B2B lead generation and cold outreach suite. Designed for high-performance sales teams and digital agencies, it automates the entire funnel - from hunting leads across the web to sending highly personalized, multi-step email sequences.
 
 ![Nexly Banner](https://img.shields.io/badge/Nexly-Elite_v3.0-1FDF64?style=for-the-badge&logo=rocket)
 ![Python](https://img.shields.io/badge/Python-3.13+-blue?style=for-the-badge&logo=python)
@@ -8,6 +8,11 @@ Nexly is a state-of-the-art, autonomous B2B lead generation and cold outreach su
 ![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit)
 
 ---
+
+
+https://github.com/user-attachments/assets/1d1ca30b-ae7c-445e-a2b5-4ce48dc0189c
+
+
 
 ##  Key Features
 
