@@ -1,5 +1,5 @@
 
-https://github.com/user-attachments/assets/1659be69-f385-465a-bc2f-0fd051359b46
+
 #  Nexly Elite : Autonomous AI B2B Outreach System
 
 
@@ -19,7 +19,11 @@ Nexly is autonomous B2B lead generation and cold outreach suite. Designed for hi
 
 
 
-https://github.com/user-attachments/assets/adae37b9-bd65-4b58-b68d-4bb4e45a3750
+
+
+https://github.com/user-attachments/assets/ae2ef63e-05c1-4643-b322-0645117eb9ba
+
+
 
 
 
