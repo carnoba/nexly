@@ -1,6 +1,6 @@
 
 
-#  Nexly Elite : Autonomous AI B2B Outreach System
+# Nexly: B2B Lead Discovery and Outreach Prototype
 
 
 <img width="2688" height="1512" alt="Nexly_Image (2)" src="https://github.com/user-attachments/assets/64b44ee2-2056-4458-8f3b-0c93b006352d" />
@@ -9,7 +9,7 @@
 
 Nexly is autonomous B2B lead generation and cold outreach suite. Designed for high-performance sales teams and digital agencies, it automates the entire funnel - from hunting leads across the web to sending highly personalized, multi-step email sequences.
 
-![Nexly Banner](https://img.shields.io/badge/Nexly-Elite_v3.0-1FDF64?style=for-the-badge&logo=rocket)
+![Nexly Banner](https://img.shields.io/badge/Nexly-v3.0-1FDF64?style=for-the-badge&logo=rocket)
 ![Python](https://img.shields.io/badge/Python-3.13+-blue?style=for-the-badge&logo=python)
 ![Playwright](https://img.shields.io/badge/Engine-Playwright-red?style=for-the-badge&logo=playwright)
 ![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit)
@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/ae2ef63e-05c1-4643-b322-0645117eb9ba
 
 ##  Key Features
 
-###  1. Target Acquisition (Elite Hunter)
+### 1. Target Acquisition (Crawler)
 - **Recursive Web Crawling**: Deep-scans business websites to find hidden contact data.
 - **Persistent Browser Context**: Uses stealth headers to bypass anti-scraping measures.
 - **Smart Data Extraction**: Captures Emails, Phones, LinkedIn URLs, and Niche data with high precision.
